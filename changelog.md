@@ -1,5 +1,11 @@
 # Centizap : Changelog
 
+## 2026-11-29 - Mode immersion
+
+- La zone de jeu occupe le viewport ; le HUD et les commandes se placent dans les marges en desktop et restent visibles au doigt en mobile.
+- P met en pause et rend l'interface complete, puis P reprend en immersion. Les commandes tactiles de deplacement et de tir sont conservees.
+- La touche F bascule le mode et le bouton Quitter rend la page.
+
 ## v1.1.0 (2026-08-03)
 
 ### Ajoute
