@@ -23,3 +23,29 @@ button {
 canvas {
   image-rendering: auto;
 }
+
+/* Cadre de jeu : largeur pilotee par la hauteur disponible sur grand ecran. */
+.centizap-stage {
+  width: 100%;
+  max-width: 576px;
+  margin-inline: auto;
+}
+
+@media (min-width: 768px) {
+  .centizap-stage {
+    max-width: min(700px, max(576px, calc((100dvh - 26rem) * 576 / 816)));
+  }
+}
+
+/* Immersion : le plateau occupe toute la hauteur, HUD et commandes en marge. */
+.centizap-stage--immersive {
+  width: min(100vw, calc((100dvh - 7rem) * 576 / 816));
+  max-width: none;
+  aspect-ratio: 576 / 816;
+}
+
+@media (min-width: 1024px) {
+  .centizap-stage--immersive {
+    width: min(calc(100vw - 24rem), calc(100dvh * 576 / 816));
+  }
+}

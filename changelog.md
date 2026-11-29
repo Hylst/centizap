@@ -1,5 +1,12 @@
 # Centizap : Changelog
 
+## 2026-11-29 - Cadrage responsive
+
+- La page utilise jusqu'a 1680 px et le plateau suit la hauteur disponible (max 700 px) au lieu de rester a 576 px.
+- La colonne de droite ne s'etire plus : les cartes Niveaux, Bonus et Astuces gardent leur hauteur naturelle.
+- En immersion, le HUD et les commandes deviennent de vraies marges laterales en desktop et ne recouvrent plus le plateau ; en mobile, ils restent au-dessus et en dessous.
+- Le plateau occupe 1016 x 1440 en 2560 x 1440, avec le rapport 576 / 816 preserve.
+
 ## 2026-11-29 - Mode immersion
 
 - La zone de jeu occupe le viewport ; le HUD et les commandes se placent dans les marges en desktop et restent visibles au doigt en mobile.

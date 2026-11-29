@@ -1947,7 +1947,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-[radial-gradient(circle_at_top,_rgba(34,211,238,0.18),_transparent_32%),radial-gradient(circle_at_top_right,_rgba(168,85,247,0.18),_transparent_30%),linear-gradient(180deg,_#020617_0%,_#020617_36%,_#0f172a_100%)] text-slate-100">
-      <div className={`mx-auto flex max-w-7xl flex-col gap-6 px-4 py-6 sm:px-6 lg:px-8 ${immersive ? "max-w-none gap-0 p-0" : ""}`}>
+      <div className={`mx-auto flex max-w-[1680px] flex-col gap-6 px-4 py-6 sm:px-6 lg:px-8 ${immersive ? "max-w-none gap-0 p-0" : ""}`}>
         <header className={`flex-col gap-4 lg:flex-row lg:items-end lg:justify-between ${immersive ? "hidden" : "flex"}`}>
           <div className="space-y-3">
             <div className="inline-flex items-center gap-2 rounded-full border border-fuchsia-400/30 bg-fuchsia-400/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.25em] text-fuchsia-200">
@@ -1989,10 +1989,10 @@ export default function App() {
           </div>
         </header>
 
-        <main className={`grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px] ${immersive ? "block" : ""}`}>
+        <main className={`grid gap-6 xl:grid-cols-[minmax(0,1fr)_360px] ${immersive ? "block" : ""}`}>
           <section className={immersive ? "fixed inset-0 z-50 flex h-dvh min-h-0 flex-col overflow-hidden bg-slate-950 p-0 lg:flex-row" : "rounded-[28px] border border-white/10 bg-slate-900/55 p-4 shadow-2xl shadow-cyan-950/20 backdrop-blur sm:p-6"}>
             {immersive ? (
-              <div className="flex shrink-0 flex-wrap items-center justify-center gap-x-3 gap-y-1 border-b border-white/10 bg-slate-950/90 px-3 py-2 text-[11px] uppercase tracking-[0.16em] text-slate-300 lg:absolute lg:left-3 lg:top-1/2 lg:z-20 lg:w-44 lg:-translate-y-1/2 lg:flex-col lg:items-start lg:gap-2 lg:rounded-2xl lg:border lg:border-white/10 lg:bg-slate-900/80 lg:p-3">
+              <div className="flex shrink-0 flex-wrap items-center justify-center gap-x-3 gap-y-1 border-b border-white/10 bg-slate-950/90 px-3 py-2 text-[11px] uppercase tracking-[0.16em] text-slate-300 lg:h-full lg:w-48 lg:flex-col lg:items-start lg:justify-center lg:gap-3 lg:border-b-0 lg:border-r lg:px-4">
                 <span>Score <strong className="text-cyan-200">{hud.score}</strong></span>
                 <span>Vies <strong className="text-emerald-200">{hud.lives}</strong></span>
                 <span>Vague <strong className="text-amber-200">{hud.wave}</strong></span>
@@ -2027,11 +2027,11 @@ export default function App() {
               </div>
             </div>
 
-            <div className={immersive ? "flex min-h-0 flex-1 items-center justify-center bg-slate-950 p-0" : "mt-4 rounded-[28px] border border-cyan-400/20 bg-slate-950/85 p-3 shadow-inner shadow-black/30 sm:p-4"}>
-              <div className={immersive ? "h-full w-full" : ""}>
+            <div className={immersive ? "flex min-h-0 flex-1 items-center justify-center bg-slate-950 p-1 lg:p-4" : "mt-4 rounded-[28px] border border-cyan-400/20 bg-slate-950/85 p-3 shadow-inner shadow-black/30 sm:p-4"}>
+              <div className={immersive ? "centizap-stage--immersive" : "centizap-stage"}>
                 <canvas
                   ref={canvasRef}
-                  className={`block bg-slate-950 ${immersive ? "h-full w-full object-contain" : "mx-auto h-auto w-full max-w-[576px] rounded-2xl border border-white/10"}`}
+                  className={`block w-full ${immersive ? "h-full rounded-lg border border-white/10" : "h-auto rounded-2xl border border-white/10"}`}
                   aria-label="Plateau de jeu Centizap"
                 />
               </div>
@@ -2091,7 +2091,7 @@ export default function App() {
             )}
 
             {immersive && (
-              <div className="flex shrink-0 flex-wrap items-center justify-center gap-2 border-t border-white/10 bg-slate-950/90 p-2 lg:absolute lg:right-3 lg:top-1/2 lg:z-20 lg:w-44 lg:-translate-y-1/2 lg:flex-col lg:items-stretch lg:gap-2 lg:rounded-2xl lg:border lg:border-white/10 lg:bg-slate-900/80 lg:p-3">
+              <div className="flex shrink-0 flex-wrap items-center justify-center gap-2 border-t border-white/10 bg-slate-950/90 p-2 lg:h-full lg:w-48 lg:flex-col lg:items-stretch lg:justify-center lg:gap-3 lg:border-t-0 lg:border-l lg:px-4">
                 <button
                   type="button"
                   onClick={togglePause}
@@ -2150,7 +2150,7 @@ export default function App() {
             )}
           </section>
 
-          <aside className={`grid gap-4 ${immersive ? "hidden" : ""}`}>
+          <aside className={`grid content-start gap-4 ${immersive ? "hidden" : ""}`}>
             <div className="rounded-[28px] border border-white/10 bg-slate-900/60 p-5 backdrop-blur">
               <h2 className="text-xl font-bold text-white">Niveaux prévus</h2>
               <div className="mt-4 grid gap-3 text-sm text-slate-300">
