@@ -1724,6 +1724,9 @@ const renderGame = (ctx: CanvasRenderingContext2D, game: Game) => {
 
 export default function App() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const fullscreenButtonRef = useRef<HTMLButtonElement | null>(null);
+  const resumeButtonRef = useRef<HTMLButtonElement | null>(null);
+  const wasImmersiveRef = useRef(false);
   const gameRef = useRef<Game | null>(null);
   const inputRef = useRef<InputState>(createInputState());
   const [hud, setHud] = useState<HudState>({
@@ -1808,6 +1811,17 @@ export default function App() {
       document.body.style.overflow = "";
     };
   }, [immersive]);
+
+  useEffect(() => {
+    if (immersive) {
+      wasImmersiveRef.current = true;
+      canvasRef.current?.focus({ preventScroll: true });
+    } else if (wasImmersiveRef.current) {
+      wasImmersiveRef.current = false;
+      if (hud.paused) resumeButtonRef.current?.focus({ preventScroll: true });
+      else fullscreenButtonRef.current?.focus({ preventScroll: true });
+    }
+  }, [immersive, hud.paused]);
 
   const startNewGame = useCallback(() => {
     initializeGame();
@@ -2031,7 +2045,8 @@ export default function App() {
               <div className={immersive ? "centizap-stage--immersive" : "centizap-stage"}>
                 <canvas
                   ref={canvasRef}
-                  className={`block w-full ${immersive ? "h-full rounded-lg border border-white/10" : "h-auto rounded-2xl border border-white/10"}`}
+                  tabIndex={-1}
+                  className={`block w-full focus:outline-none ${immersive ? "h-full rounded-lg border border-white/10" : "h-auto rounded-2xl border border-white/10"}`}
                   aria-label="Plateau de jeu Centizap"
                 />
               </div>
@@ -2040,6 +2055,7 @@ export default function App() {
             {!immersive && (
             <div className="mt-4 flex flex-wrap items-center gap-3">
               <button
+                ref={resumeButtonRef}
                 type="button"
                 onClick={togglePause}
                 className="rounded-full border border-cyan-300/30 bg-cyan-400/10 px-5 py-2.5 text-sm font-semibold text-cyan-200 transition hover:border-cyan-200/50 hover:bg-cyan-400/15"
@@ -2054,6 +2070,7 @@ export default function App() {
                 Nouvelle partie
               </button>
               <button
+                ref={fullscreenButtonRef}
                 type="button"
                 onClick={toggleFullscreen}
                 className="rounded-full border border-fuchsia-300/30 bg-fuchsia-400/10 px-5 py-2.5 text-sm font-semibold text-fuchsia-200 transition hover:border-fuchsia-200/50 hover:bg-fuchsia-400/15"
@@ -2092,31 +2109,40 @@ export default function App() {
 
             {immersive && (
               <div className="flex shrink-0 flex-wrap items-center justify-center gap-2 border-t border-white/10 bg-slate-950/90 p-2 lg:h-full lg:w-48 lg:flex-col lg:items-stretch lg:justify-center lg:gap-3 lg:border-t-0 lg:border-l lg:px-4">
+                <div className="hidden w-full grid-cols-3 gap-1 lg:grid xl:hidden">
+                  <span />
+                  <button type="button" className={controlButtonClass} aria-label="Monter" onPointerDown={() => setInput("up", true)} onPointerUp={() => setInput("up", false)} onPointerLeave={() => setInput("up", false)} onPointerCancel={() => setInput("up", false)}>▲</button>
+                  <span />
+                  <button type="button" className={controlButtonClass} aria-label="Aller à gauche" onPointerDown={() => setInput("left", true)} onPointerUp={() => setInput("left", false)} onPointerLeave={() => setInput("left", false)} onPointerCancel={() => setInput("left", false)}>◀</button>
+                  <button type="button" className={controlButtonClass} aria-label="Descendre" onPointerDown={() => setInput("down", true)} onPointerUp={() => setInput("down", false)} onPointerLeave={() => setInput("down", false)} onPointerCancel={() => setInput("down", false)}>▼</button>
+                  <button type="button" className={controlButtonClass} aria-label="Aller à droite" onPointerDown={() => setInput("right", true)} onPointerUp={() => setInput("right", false)} onPointerLeave={() => setInput("right", false)} onPointerCancel={() => setInput("right", false)}>▶</button>
+                  <button type="button" className={`${controlButtonClass} col-span-3 min-w-0 border-amber-300/30 bg-amber-400/10 text-amber-100 hover:border-amber-200/50 hover:bg-amber-400/15`} onPointerDown={() => setInput("fire", true)} onPointerUp={() => setInput("fire", false)} onPointerLeave={() => setInput("fire", false)} onPointerCancel={() => setInput("fire", false)}>Tirer</button>
+                </div>
                 <button
                   type="button"
                   onClick={togglePause}
-                  className="rounded-full border border-cyan-300/30 bg-cyan-400/10 px-4 py-2 text-xs font-semibold text-cyan-200 transition hover:border-cyan-200/50"
+                  className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-cyan-300/30 bg-cyan-400/10 px-4 py-2 text-xs font-semibold text-cyan-200 transition hover:border-cyan-200/50"
                 >
                   {hud.paused ? "Reprendre" : "Pause"}
                 </button>
                 <button
                   type="button"
                   onClick={startNewGame}
-                  className="rounded-full border border-emerald-300/30 bg-emerald-400/10 px-4 py-2 text-xs font-semibold text-emerald-200 transition hover:border-emerald-200/50"
+                  className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-emerald-300/30 bg-emerald-400/10 px-4 py-2 text-xs font-semibold text-emerald-200 transition hover:border-emerald-200/50"
                 >
                   Nouvelle partie
                 </button>
                 <button
                   type="button"
                   onClick={toggleMute}
-                  className="rounded-full border border-amber-300/30 bg-amber-400/10 px-4 py-2 text-xs font-semibold text-amber-200 transition hover:border-amber-200/50"
+                  className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-amber-300/30 bg-amber-400/10 px-4 py-2 text-xs font-semibold text-amber-200 transition hover:border-amber-200/50"
                 >
                   {hud.muted ? "Son coupé" : "Son"}
                 </button>
                 <button
                   type="button"
                   onClick={() => setImmersive(false)}
-                  className="rounded-full border border-white/15 bg-white/5 px-4 py-2 text-xs font-semibold text-slate-200 transition hover:border-white/25"
+                  className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-white/15 bg-white/5 px-4 py-2 text-xs font-semibold text-slate-200 transition hover:border-white/25"
                 >
                   Quitter
                 </button>

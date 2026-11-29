@@ -6,6 +6,8 @@
 - La colonne de droite ne s'etire plus : les cartes Niveaux, Bonus et Astuces gardent leur hauteur naturelle.
 - En immersion, le HUD et les commandes deviennent de vraies marges laterales en desktop et ne recouvrent plus le plateau ; en mobile, ils restent au-dessus et en dessous.
 - Le plateau occupe 1016 x 1440 en 2560 x 1440, avec le rapport 576 / 816 preserve.
+- Accessibilite mobile : le zoom par pincement est de nouveau autorise, les commandes du plein ecran mesurent 44 px, et le focus entre dans la zone de jeu puis revient au bouton Plein ecran (ou au bouton Reprendre en pause).
+- En 1024 x 768, le rail droit recoit un pave directionnel tactile : les quatre fleches et Tirer restent accessibles sans clavier, sans reduire le plateau.
 
 ## 2026-11-29 - Mode immersion
 
