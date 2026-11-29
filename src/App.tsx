@@ -32,7 +32,6 @@ type HudState = {
   segments: number;
   spiders: number;
   combo: number;
-  fullscreen: boolean;
   muted: boolean;
   bestScore: number;
 };
@@ -1739,11 +1738,11 @@ export default function App() {
     segments: 0,
     spiders: 0,
     combo: 0,
-    fullscreen: false,
     muted: false,
     bestScore: 0,
   });
   const [showInfo, setShowInfo] = useState(false);
+  const [immersive, setImmersive] = useState(false);
 
   const syncHud = useCallback((game: Game) => {
     setHud({
@@ -1758,7 +1757,6 @@ export default function App() {
       segments: sumSegments(game.centipedes),
       spiders: game.spiders.length,
       combo: game.combo,
-      fullscreen: Boolean(document.fullscreenElement),
       muted: false,
       bestScore: game.bestScore,
     });
@@ -1785,6 +1783,7 @@ export default function App() {
     game.status = game.paused ? "Pause" : `Vague ${game.wave} : retour au combat`;
     if (game.paused) audioEngine.stopMusic();
     else audioEngine.startMusic(LEVEL_THEMES[game.levelIndex % LEVEL_THEMES.length]);
+    setImmersive(!game.paused);
     syncHud(game);
   }, [syncHud]);
 
@@ -1800,20 +1799,20 @@ export default function App() {
   }, []);
 
   const toggleFullscreen = useCallback(() => {
-    if (!document.fullscreenElement) {
-      void document.documentElement.requestFullscreen?.();
-    } else {
-      void document.exitFullscreen?.();
-    }
+    setImmersive((value) => !value);
   }, []);
 
   useEffect(() => {
-    const onFullscreenChange = () => {
-      setHud((prev) => ({ ...prev, fullscreen: Boolean(document.fullscreenElement) }));
+    document.body.style.overflow = immersive ? "hidden" : "";
+    return () => {
+      document.body.style.overflow = "";
     };
-    document.addEventListener("fullscreenchange", onFullscreenChange);
-    return () => document.removeEventListener("fullscreenchange", onFullscreenChange);
-  }, []);
+  }, [immersive]);
+
+  const startNewGame = useCallback(() => {
+    initializeGame();
+    setImmersive(true);
+  }, [initializeGame]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -1859,7 +1858,10 @@ export default function App() {
           if (!event.repeat) togglePause();
           break;
         case "KeyR":
-          if (!event.repeat) initializeGame();
+          if (!event.repeat) startNewGame();
+          break;
+        case "Escape":
+          if (!event.repeat) setImmersive(false);
           break;
         case "KeyF":
           if (!event.repeat) toggleFullscreen();
@@ -1938,15 +1940,15 @@ export default function App() {
       window.removeEventListener("keyup", handleKeyUp);
       window.removeEventListener("blur", handleBlur);
     };
-  }, [clearInput, initializeGame, syncHud, togglePause, toggleFullscreen, toggleMute]);
+  }, [clearInput, initializeGame, startNewGame, syncHud, togglePause, toggleFullscreen, toggleMute]);
 
   const controlButtonClass =
     "inline-flex min-h-12 min-w-12 items-center justify-center rounded-2xl border border-cyan-400/25 bg-slate-900/85 px-4 py-3 text-sm font-semibold text-slate-100 shadow-lg shadow-cyan-950/25 transition hover:border-cyan-300/50 hover:bg-slate-800 active:scale-[0.98]";
 
   return (
     <div className="min-h-screen bg-[radial-gradient(circle_at_top,_rgba(34,211,238,0.18),_transparent_32%),radial-gradient(circle_at_top_right,_rgba(168,85,247,0.18),_transparent_30%),linear-gradient(180deg,_#020617_0%,_#020617_36%,_#0f172a_100%)] text-slate-100">
-      <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-6 sm:px-6 lg:px-8">
-        <header className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+      <div className={`mx-auto flex max-w-7xl flex-col gap-6 px-4 py-6 sm:px-6 lg:px-8 ${immersive ? "max-w-none gap-0 p-0" : ""}`}>
+        <header className={`flex-col gap-4 lg:flex-row lg:items-end lg:justify-between ${immersive ? "hidden" : "flex"}`}>
           <div className="space-y-3">
             <div className="inline-flex items-center gap-2 rounded-full border border-fuchsia-400/30 bg-fuchsia-400/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.25em] text-fuchsia-200">
               Jeu d&apos;arcade neuronal
@@ -1987,9 +1989,19 @@ export default function App() {
           </div>
         </header>
 
-        <main className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
-          <section className="rounded-[28px] border border-white/10 bg-slate-900/55 p-4 shadow-2xl shadow-cyan-950/20 backdrop-blur sm:p-6">
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+        <main className={`grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px] ${immersive ? "block" : ""}`}>
+          <section className={immersive ? "fixed inset-0 z-50 flex h-dvh min-h-0 flex-col overflow-hidden bg-slate-950 p-0 lg:flex-row" : "rounded-[28px] border border-white/10 bg-slate-900/55 p-4 shadow-2xl shadow-cyan-950/20 backdrop-blur sm:p-6"}>
+            {immersive ? (
+              <div className="flex shrink-0 flex-wrap items-center justify-center gap-x-3 gap-y-1 border-b border-white/10 bg-slate-950/90 px-3 py-2 text-[11px] uppercase tracking-[0.16em] text-slate-300 lg:absolute lg:left-3 lg:top-1/2 lg:z-20 lg:w-44 lg:-translate-y-1/2 lg:flex-col lg:items-start lg:gap-2 lg:rounded-2xl lg:border lg:border-white/10 lg:bg-slate-900/80 lg:p-3">
+                <span>Score <strong className="text-cyan-200">{hud.score}</strong></span>
+                <span>Vies <strong className="text-emerald-200">{hud.lives}</strong></span>
+                <span>Vague <strong className="text-amber-200">{hud.wave}</strong></span>
+                <span>Niveau <strong className="text-fuchsia-200">{hud.level}</strong></span>
+                <span>Combo <strong className="text-amber-200">x{hud.combo}</strong></span>
+                <span className="text-slate-400">{hud.status}</span>
+              </div>
+            ) : null}
+            <div className={`grid gap-3 sm:grid-cols-2 lg:grid-cols-5 ${immersive ? "hidden" : ""}`}>
               <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
                 <p className="text-xs uppercase tracking-[0.22em] text-slate-400">Score</p>
                 <p className="mt-2 text-2xl font-black text-cyan-300">{hud.score}</p>
@@ -2015,14 +2027,17 @@ export default function App() {
               </div>
             </div>
 
-            <div className="mt-4 rounded-[28px] border border-cyan-400/20 bg-slate-950/85 p-3 shadow-inner shadow-black/30 sm:p-4">
-              <canvas
-                ref={canvasRef}
-                className="mx-auto block h-auto w-full max-w-[576px] rounded-2xl border border-white/10 bg-slate-950"
-                aria-label="Plateau de jeu Centizap"
-              />
+            <div className={immersive ? "flex min-h-0 flex-1 items-center justify-center bg-slate-950 p-0" : "mt-4 rounded-[28px] border border-cyan-400/20 bg-slate-950/85 p-3 shadow-inner shadow-black/30 sm:p-4"}>
+              <div className={immersive ? "h-full w-full" : ""}>
+                <canvas
+                  ref={canvasRef}
+                  className={`block bg-slate-950 ${immersive ? "h-full w-full object-contain" : "mx-auto h-auto w-full max-w-[576px] rounded-2xl border border-white/10"}`}
+                  aria-label="Plateau de jeu Centizap"
+                />
+              </div>
             </div>
 
+            {!immersive && (
             <div className="mt-4 flex flex-wrap items-center gap-3">
               <button
                 type="button"
@@ -2033,7 +2048,7 @@ export default function App() {
               </button>
               <button
                 type="button"
-                onClick={initializeGame}
+                onClick={startNewGame}
                 className="rounded-full border border-emerald-300/30 bg-emerald-400/10 px-5 py-2.5 text-sm font-semibold text-emerald-200 transition hover:border-emerald-200/50 hover:bg-emerald-400/15"
               >
                 Nouvelle partie
@@ -2043,7 +2058,7 @@ export default function App() {
                 onClick={toggleFullscreen}
                 className="rounded-full border border-fuchsia-300/30 bg-fuchsia-400/10 px-5 py-2.5 text-sm font-semibold text-fuchsia-200 transition hover:border-fuchsia-200/50 hover:bg-fuchsia-400/15"
               >
-                {hud.fullscreen ? "Quitter le plein écran" : "Plein écran"}
+                {immersive ? "Quitter le plein écran" : "Plein écran"}
               </button>
               <button
                 type="button"
@@ -2063,7 +2078,52 @@ export default function App() {
                 {hud.status}
               </div>
             </div>
+            )}
 
+            {immersive && (
+              <div className="flex shrink-0 items-center justify-center gap-2 border-t border-white/10 bg-slate-950/90 p-2 lg:hidden">
+                <button type="button" className={controlButtonClass} aria-label="Aller à gauche" onPointerDown={() => setInput("left", true)} onPointerUp={() => setInput("left", false)} onPointerLeave={() => setInput("left", false)} onPointerCancel={() => setInput("left", false)}>◀</button>
+                <button type="button" className={controlButtonClass} aria-label="Monter" onPointerDown={() => setInput("up", true)} onPointerUp={() => setInput("up", false)} onPointerLeave={() => setInput("up", false)} onPointerCancel={() => setInput("up", false)}>▲</button>
+                <button type="button" className={controlButtonClass} aria-label="Descendre" onPointerDown={() => setInput("down", true)} onPointerUp={() => setInput("down", false)} onPointerLeave={() => setInput("down", false)} onPointerCancel={() => setInput("down", false)}>▼</button>
+                <button type="button" className={controlButtonClass} aria-label="Aller à droite" onPointerDown={() => setInput("right", true)} onPointerUp={() => setInput("right", false)} onPointerLeave={() => setInput("right", false)} onPointerCancel={() => setInput("right", false)}>▶</button>
+                <button type="button" className={`${controlButtonClass} min-w-[96px] border-amber-300/30 bg-amber-400/10 text-amber-100 hover:border-amber-200/50 hover:bg-amber-400/15`} onPointerDown={() => setInput("fire", true)} onPointerUp={() => setInput("fire", false)} onPointerLeave={() => setInput("fire", false)} onPointerCancel={() => setInput("fire", false)}>Tirer</button>
+              </div>
+            )}
+
+            {immersive && (
+              <div className="flex shrink-0 flex-wrap items-center justify-center gap-2 border-t border-white/10 bg-slate-950/90 p-2 lg:absolute lg:right-3 lg:top-1/2 lg:z-20 lg:w-44 lg:-translate-y-1/2 lg:flex-col lg:items-stretch lg:gap-2 lg:rounded-2xl lg:border lg:border-white/10 lg:bg-slate-900/80 lg:p-3">
+                <button
+                  type="button"
+                  onClick={togglePause}
+                  className="rounded-full border border-cyan-300/30 bg-cyan-400/10 px-4 py-2 text-xs font-semibold text-cyan-200 transition hover:border-cyan-200/50"
+                >
+                  {hud.paused ? "Reprendre" : "Pause"}
+                </button>
+                <button
+                  type="button"
+                  onClick={startNewGame}
+                  className="rounded-full border border-emerald-300/30 bg-emerald-400/10 px-4 py-2 text-xs font-semibold text-emerald-200 transition hover:border-emerald-200/50"
+                >
+                  Nouvelle partie
+                </button>
+                <button
+                  type="button"
+                  onClick={toggleMute}
+                  className="rounded-full border border-amber-300/30 bg-amber-400/10 px-4 py-2 text-xs font-semibold text-amber-200 transition hover:border-amber-200/50"
+                >
+                  {hud.muted ? "Son coupé" : "Son"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setImmersive(false)}
+                  className="rounded-full border border-white/15 bg-white/5 px-4 py-2 text-xs font-semibold text-slate-200 transition hover:border-white/25"
+                >
+                  Quitter
+                </button>
+              </div>
+            )}
+
+            {!immersive && (
             <div className="mt-5 grid gap-4 lg:grid-cols-[1.2fr_0.8fr]">
               <div className="rounded-3xl border border-white/10 bg-white/5 p-4">
                 <h2 className="text-lg font-bold text-white">Briefing mission</h2>
@@ -2087,9 +2147,10 @@ export default function App() {
                 </div>
               </div>
             </div>
+            )}
           </section>
 
-          <aside className="grid gap-4">
+          <aside className={`grid gap-4 ${immersive ? "hidden" : ""}`}>
             <div className="rounded-[28px] border border-white/10 bg-slate-900/60 p-5 backdrop-blur">
               <h2 className="text-xl font-bold text-white">Niveaux prévus</h2>
               <div className="mt-4 grid gap-3 text-sm text-slate-300">
@@ -2154,7 +2215,7 @@ export default function App() {
           </aside>
         </main>
 
-        <footer className="rounded-[28px] border border-white/10 bg-slate-900/55 p-5 text-center text-sm text-slate-400 backdrop-blur">
+        <footer className={`rounded-[28px] border border-white/10 bg-slate-900/55 p-5 text-center text-sm text-slate-400 backdrop-blur ${immersive ? "hidden" : ""}`}>
           Une création signée <span className="font-semibold text-slate-100">Hylst, Geoffroy</span>, réalisée avec
           l&apos;aide d&apos;une IA. Amuse-toi bien dans l&apos;arène néon&nbsp;!
         </footer>
