@@ -197,7 +197,7 @@ type Rect = {
 
 const LEVEL_THEMES: LevelTheme[] = [
   {
-    name: "Néon",
+    name: "Nuit bleue",
     bgTop: "#020617",
     bgMid: "#042f4f",
     bgBottom: "#0f172a",
@@ -2243,7 +2243,7 @@ export default function App() {
 
         <footer className={`rounded-[28px] border border-white/10 bg-slate-900/55 p-5 text-center text-sm text-slate-400 backdrop-blur ${immersive ? "hidden" : ""}`}>
           Une création signée <span className="font-semibold text-slate-100">Hylst, Geoffroy</span>, réalisée avec
-          l&apos;aide d&apos;une IA. Amuse-toi bien dans l&apos;arène néon&nbsp;!
+          l&apos;aide d&apos;une IA. Amuse-toi bien dans l&apos;arène&nbsp;!
         </footer>
       </div>
 

@@ -34,5 +34,5 @@ Le jeu est un composant React unique (`App.tsx`) qui gère :
 - **Grille** : 24 colonnes × 34 lignes, cellules de 24px (576×816px)
 - **Zone joueur** : 8 dernières lignes
 - **Entités** : Player, Bullets, Centipedes, Spiders, Mushrooms, PowerUps, Particles, FloatingTexts
-- **5 thèmes de niveau** : Néon, Forêt Toxique, Désert Aride, Abysses Glacés, Cœur Stellaire
+- **5 thèmes de niveau** : Nuit bleue, Forêt Toxique, Désert Aride, Abysses Glacés, Cœur Stellaire
 - **Audio** : 10 effets sonores + musique procédurale par niveau

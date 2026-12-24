@@ -21,7 +21,7 @@
 
 | Niveau | Nom             | Ambiance                       |
 |--------|-----------------|--------------------------------|
-| 1      | Néon            | Cyan sur fond nuit             |
+| 1      | Nuit bleue      | Cyan sur fond nuit             |
 | 2      | Forêt Toxique   | Vert phosphorescent            |
 | 3      | Désert Aride    | Orange/jaune sable             |
 | 4      | Abysses Glacés  | Bleu polaire                   |
